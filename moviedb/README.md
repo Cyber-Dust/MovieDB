@@ -1,6 +1,8 @@
 # MovieDB
 
-DSCI 551 course project by Dasean Volk. A MySQL database that integrates TMDB movie metadata, finances and credits with IMDb audience ratings, plus a web page that runs the query workload and the index experiments live.
+DSCI 551 course project by Dasean Volk. 
+
+A MySQL database that integrates TMDB movie metadata, finances and credits with IMDb audience ratings, plus a web page that runs the query workload and the index experiments live.
 
 ## Requirements
 - Python 3.9+
