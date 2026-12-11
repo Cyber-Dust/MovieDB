@@ -21,10 +21,13 @@ python run_pipeline.py            # acquire → clean → load (about 10 minutes
 ```
 
 ## Run
-```bash
+```
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env        # add a TMDB API key
 docker compose up -d mysql
-source .venv/bin/activate
-python api.py                     # open http://127.0.0.1:5050
+python run_pipeline.py      # acquire, clean, load
+python api.py               # http://127.0.0.1:5050
 ```
 
 ## Other commands
