@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>MovieDB</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="vendor/bootstrap.min.css">
+    <link rel="stylesheet" href="style.css">
+    <script src="vendor/chart.umd.js"></script>
+</head>
+
+<body>
+    <div class="container mb-5">
+        <div class="row">
+            <div class="col-12 mt-4">
+                <h1 class="mb-0">MovieDB</h1>
+                <div class="text-muted">TMDB and IMDb data integrated in MySQL &middot; DSCI 551 &middot; Dasean Volk</div>
+                <div id="status" class="small text-muted mt-1">Connecting to the API...</div>
+            </div>
+        </div>
+
+        <ul id="nav" class="nav nav-tabs mt-4 mb-4">
+            <li class="nav-item"><a class="nav-link active" href="#" data-tab="overview">Overview</a></li>
+            <li class="nav-item"><a class="nav-link" href="#" data-tab="pipeline">A. Pipeline</a></li>
+            <li class="nav-item"><a class="nav-link" href="#" data-tab="database">B. Database</a></li>
+            <li class="nav-item"><a class="nav-link" href="#" data-tab="queries">C. Queries</a></li>
+            <li class="nav-item"><a class="nav-link" href="#" data-tab="indexes">D. Indexes</a></li>
+            <li class="nav-item"><a class="nav-link" href="#" data-tab="plans">E. Query Plans</a></li>
+            <li class="nav-item"><a class="nav-link" href="#" data-tab="edit">Add / Edit</a></li>
+        </ul>
+
+        <!-- ================= OVERVIEW ================= -->
+        <section id="overview" class="tab active">
+            <p class="lead">A film's cast, crew, budget, box office and audience reception live in separate sources.
+                MovieDB integrates TMDB (metadata, finances, credits) with IMDb ratings, linked through the IMDb id
+                that TMDB returns for each movie, so analysts, casting producers and film students can answer their
+                questions in SQL.</p>
+            <div id="stats" class="row g-3 mb-4"></div>
+
+            <h4 class="mt-2">Movie Search</h4>
+            <form id="search-form" class="row g-2">
+                <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                    <label for="search-term" class="visually-hidden">Search</label>
+                    <input type="text" id="search-term" class="form-control" placeholder="Search...">
+                </div>
+                <div class="col-12 col-sm-auto">
+                    <button type="submit" class="btn btn-primary w-100">Search</button>
+                </div>
+            </form>
+            <div class="mt-4 mb-2">Showing <span id="num-results" class="fw-bold">0</span> of
+                <span id="num-total" class="fw-bold">0</span> result(s). <span id="search-ms" class="text-muted small"></span></div>
+            <div id="movie-container" class="row"></div>
+        </section>
+
+        <!-- ================= A. PIPELINE ================= -->
+        <section id="pipeline" class="tab">
+            <h4>Acquire, transform, load</h4>
+            <div class="flow mb-2">
+                <div class="step"><b>TMDB API</b><small>/discover/movie for IDs<br>/movie/{id}?append_to_response=credits</small></div>
+                <div class="step"><b>IMDb</b><small>title.ratings.tsv.gz</small></div>
+                <div class="arrow">&rarr;</div>
+                <div class="step"><b>Raw layer</b><small>JSON per movie and TSV, unchanged</small></div>
+                <div class="arrow">&rarr;</div>
+                <div class="step"><b>transform.py</b><small>cleaning rules R1&ndash;R10, 8 tables, IMDb joined on imdb_id</small></div>
+                <div class="arrow">&rarr;</div>
+                <div class="step"><b>MySQL</b><small>schema.sql and LOAD DATA</small></div>
+            </div>
+            <p class="text-muted small">One command runs every stage: <code>python run_pipeline.py</code></p>
+            <div id="stages" class="row g-3 mb-4"></div>
+
+            <h5>Cleaning report</h5>
+            <div class="row mb-4">
+                <div class="col-md-7" id="cleaning"></div>
+                <div class="col-md-5" id="loading"></div>
+            </div>
+
+            <h5>Trace one movie</h5>
+            <form id="trace-form" class="row g-2 mb-2">
+                <div class="col-12 col-sm-6 col-md-4"><input type="text" id="trace-q" class="form-control" value="Inception"></div>
+                <div class="col-auto"><button class="btn btn-primary">Trace</button></div>
+            </form>
+            <div id="trace-pick" class="mb-3"></div>
+            <div class="row">
+                <div class="col-md-6"><h6>1. Raw TMDB response</h6><pre id="trace-raw" class="code"></pre></div>
+                <div class="col-md-6"><h6>2. Normalized MySQL rows</h6><div id="trace-rows"></div></div>
+            </div>
+        </section>
+
+        <!-- ================= B. DATABASE ================= -->
+        <section id="database" class="tab">
+            <h4>Schema</h4>
+            <p class="text-muted small">Read live from <code>information_schema</code>.
+                <span class="badge text-bg-dark">PK</span> primary key,
+                <span class="badge text-bg-primary">FK</span> foreign key,
+                <span class="badge text-bg-secondary">GEN</span> generated column.
+                The first four tables are entities; the last four resolve the many-to-many relationships.</p>
+            <div id="schema" class="row g-3 mb-4"></div>
+            <h4>Size</h4>
+            <div id="sizes"></div>
+        </section>
+
+        <!-- ================= C. QUERIES ================= -->
+        <section id="queries" class="tab">
+            <div id="qlist" class="mb-3"></div>
+            <h4 id="q-title"></h4>
+            <p id="q-question" class="fw-semibold mb-1"></p>
+            <p id="q-meta" class="text-muted small"></p>
+            <form id="q-form" class="row g-2 align-items-end mb-3"></form>
+            <div class="row">
+                <div class="col-lg-5">
+                    <pre id="q-sql" class="code"></pre>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" id="q-explain">
+                        <label class="form-check-label small" for="q-explain">Show execution plan</label>
+                    </div>
+                    <pre id="q-plan" class="code d-none"></pre>
+                </div>
+                <div class="col-lg-7">
+                    <div id="q-time" class="fw-semibold mb-2"></div>
+                    <div id="q-result" class="table-scroll"></div>
+                    <div id="chart-wrap" class="chart-wrap mt-3"><canvas id="q-chart"></canvas></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= D. INDEXES ================= -->
+        <section id="indexes" class="tab">
+            <h4>Physical-design experiments</h4>
+            <p class="text-muted">Each experiment runs the query with the baseline design (primary keys and the indexes
+                InnoDB requires for foreign keys), records EXPLAIN ANALYZE and the median of five runs, adds one index,
+                and runs it again.</p>
+            <div id="idx-state"></div>
+            <div class="mb-3">
+                <button id="idx-reset" class="btn btn-outline-secondary btn-sm">Reset to baseline</button>
+                <button id="idx-apply" class="btn btn-outline-secondary btn-sm">Apply all indexes</button>
+            </div>
+            <div id="xlist" class="mb-3"></div>
+            <div id="xresult"></div>
+        </section>
+
+        <!-- ================= E. PLANS ================= -->
+        <section id="plans" class="tab">
+            <h4>Query processing</h4>
+            <div id="plist" class="mb-3"></div>
+            <div id="presult"></div>
+            <h5 class="mt-4">Reading a plan</h5>
+            <p class="text-muted small">Read the tree from the bottom up: each node pulls rows from the nodes indented beneath it.</p>
+            <table class="table table-sm table-bordered">
+                <thead class="table-light"><tr><th>Plan node</th><th>Concept</th></tr></thead>
+                <tr><td><code>Table scan on t</code></td><td>Full scan of the clustered B+ tree (InnoDB stores rows in primary-key order)</td></tr>
+                <tr><td><code>Index lookup on t using idx</code></td><td>Index-based access through a secondary B+ tree</td></tr>
+                <tr><td><code>Covering index lookup / scan</code></td><td>Index-only plan; base rows are never read</td></tr>
+                <tr><td><code>Index range scan ... over (a &lt;= x &lt;= b)</code></td><td>Range scan along the B+ tree leaves; output is already sorted</td></tr>
+                <tr><td><code>Nested loop inner join</code> with an index lookup</td><td>Index nested-loop join: one index probe per outer row</td></tr>
+                <tr><td><code>Inner hash join</code> with <code>Hash</code></td><td>Hash join: build a hash table on one input, probe it with the other</td></tr>
+                <tr><td><code>Aggregate using temporary table</code></td><td>Hash aggregation into an internal temporary table</td></tr>
+                <tr><td><code>Group aggregate</code> with <code>Stream results</code></td><td>Sort-based (streaming) aggregation over input already ordered by the group key</td></tr>
+                <tr><td><code>Sort</code></td><td>External merge sort (filesort); with LIMIT, a top-N sort</td></tr>
+                <tr><td><code>actual time=a..b rows=r loops=l</code></td><td>Measured: ms to first row .. ms to last row, rows returned, executions</td></tr>
+            </table>
+        </section>
+
+        <!-- ================= ADD / EDIT ================= -->
+        <section id="edit" class="tab">
+            <div class="row g-4">
+                <div class="col-lg-6">
+                    <h4>Add a movie</h4>
+                    <form id="movie-form">
+                        <div class="mb-2"><label class="form-label" for="f-title">Title *</label><input class="form-control" id="f-title" value="My Student Feature"></div>
+                        <div class="row g-2 mb-2">
+                            <div class="col"><label class="form-label" for="f-date">Release date</label><input type="date" class="form-control" id="f-date" value="2027-06-01"></div>
+                            <div class="col"><label class="form-label" for="f-runtime">Runtime (min)</label><input type="number" class="form-control" id="f-runtime" value="98"></div>
+                        </div>
+                        <div class="row g-2 mb-2">
+                            <div class="col"><label class="form-label" for="f-budget">Budget ($)</label><input type="number" class="form-control" id="f-budget" value="2500000"></div>
+                            <div class="col"><label class="form-label" for="f-revenue">Revenue ($)</label><input type="number" class="form-control" id="f-revenue" value="9000000"></div>
+                        </div>
+                        <div class="mb-2"><label class="form-label" for="f-director">Director</label><input class="form-control" id="f-director" value="Dasean Volk"></div>
+                        <div class="mb-2"><label class="form-label">Genres</label><div id="f-genres" class="genres"></div></div>
+                        <div id="f-alert" class="text-danger small mb-2"></div>
+                        <button type="submit" class="btn btn-primary">Add</button>
+                        <button type="reset" class="btn btn-outline-secondary">Reset</button>
+                    </form>
+                </div>
+                <div class="col-lg-6">
+                    <h4>Correct budget / revenue</h4>
+                    <form id="u-find" class="row g-2 mb-2">
+                        <div class="col"><input class="form-control" id="u-q" value="Avatar" placeholder="Search a title..."></div>
+                        <div class="col-auto"><button class="btn btn-primary">Find</button></div>
+                    </form>
+                    <div id="u-pick"></div>
+                    <div id="u-form" class="d-none">
+                        <div class="row g-2 mb-2">
+                            <div class="col"><label class="form-label" for="u-budget">Budget ($)</label><input type="number" class="form-control" id="u-budget"></div>
+                            <div class="col"><label class="form-label" for="u-revenue">Revenue ($)</label><input type="number" class="form-control" id="u-revenue"></div>
+                        </div>
+                        <button id="u-save" class="btn btn-primary">Update</button>
+                    </div>
+                </div>
+            </div>
+            <h5 class="mt-4">Result</h5>
+            <div id="dml-out" class="text-muted small">Add or update a movie to see the SQL statements and the resulting row.</div>
+            <h5 class="mt-4">Movies added from this page</h5>
+            <div id="demo-rows"></div>
+            <button id="delete" class="btn btn-outline-danger btn-sm">Delete these</button>
+            <span class="text-muted small ms-2">ON DELETE CASCADE removes their genre and credit rows automatically.</span>
+        </section>
+    </div>
+    <script src="app.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,36 @@
+.tab { display: none; }
+.tab.active { display: block; }
+
+h5 + div { font-style: italic; }           /* poster grid: release date under the title */
+#movie-container img { max-width: 100%; height: auto; margin-bottom: 10px; aspect-ratio: 2 / 3; object-fit: cover; background: #eee; }
+#movie-container h5 { font-size: 1rem; margin-bottom: 2px; }
+
+.stat { border: 1px solid #dee2e6; border-radius: .375rem; padding: .75rem 1rem; background: #fff; height: 100%; }
+.stat .value { font-size: 1.5rem; font-weight: 600; line-height: 1.2; }
+.stat .label { color: #6c757d; font-size: .85rem; }
+.stat.good .value { color: #198754; }
+
+pre.code {
+    background: #f8f9fa; border: 1px solid #dee2e6; border-radius: .375rem; padding: .75rem 1rem;
+    font-size: 12px; line-height: 1.45; max-height: 460px; overflow: auto; white-space: pre;
+}
+.table-scroll { max-height: 420px; overflow: auto; }
+.table-scroll table, .data-table { font-size: .875rem; }
+.data-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.data-table thead th { position: sticky; top: 0; background: #f8f9fa; }
+.chart-wrap { position: relative; height: 300px; }
+
+.flow { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.flow .step { border: 1px solid #dee2e6; border-radius: .375rem; padding: .5rem .75rem; background: #fff; text-align: center; }
+.flow .step small { display: block; color: #6c757d; font-size: .75rem; }
+.flow .arrow { color: #6c757d; font-size: 1.25rem; }
+
+.schema-table .list-group-item { font-size: .8rem; padding: .3rem .6rem; display: flex; justify-content: space-between; gap: .4rem; }
+.schema-table .type { color: #6c757d; white-space: nowrap; }
+.schema-table .ref { color: #0d6efd; font-size: .75rem; }
+.schema-table .card-header { font-weight: 600; font-size: .9rem; }
+.schema-table.junction .card-header { background: #f8f9fa; }
+
+.genres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px 12px; font-size: .875rem; }
+.picklist .list-group-item { cursor: pointer; font-size: .875rem; }
+.observe { border-left: 3px solid #0d6efd; background: #f8f9fa; padding: .75rem 1rem; margin-top: 1rem; }
