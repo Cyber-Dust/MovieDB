@@ -1,10 +1,10 @@
 # MovieDB
 
-<img width="1409" height="931" alt="Screenshot 2026-12-11 at 12 00 37 AM" src="https://github.com/user-attachments/assets/e564d383-d660-465d-8021-d3206fc3ee83" />
-
 DSCI 551 course project by Dasean Volk. 
 
 A MySQL database that integrates TMDB movie metadata, finances and credits with IMDb audience ratings, plus a web page that runs the query workload and the index experiments live.
+
+<img width="1409" height="931" alt="Screenshot 2026-12-11 at 12 00 37 AM" src="https://github.com/user-attachments/assets/e564d383-d660-465d-8021-d3206fc3ee83" />
 
 ## Requirements
 - Python 3.9+
